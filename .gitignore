@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+kaggle.json
+access_token
+.env
