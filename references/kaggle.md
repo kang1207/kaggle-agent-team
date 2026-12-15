@@ -15,6 +15,25 @@ kaggle config view      # 看帳號；顯示 Authentication required 就是還�
 - 公司網路出現 SSL 憑證錯誤時，執行 `python <skill>/scripts/make_ca_bundle.py`。它把 certifi 和 Windows 信任的憑證合併到 `~/.kaggle/ca-bundle.pem`。之後設定 `REQUESTS_CA_BUNDLE` 指向它。不要關閉憑證驗證。
 - 實際採用的設定寫進 `docs/competition.md`，其他檔案只引用。
 
+### 權杖每 12 小時會失效約 30 分鐘
+
+用 `kaggle auth login` 登入時，存取權杖（CLI 每次查詢用的短期憑證）效期是 12 小時。
+kagglesdk 0.1.37 要等到期**滿 30 分鐘**才自動更新。這段空窗內，所有指令都會失敗。
+
+- **症狀**：原本正常的指令突然回 `Permission 'kernels.get' was denied` 或 `Authentication required`。訊息會誤導人去查 slug 或重新登入。
+- **預防**：背景查詢每次執行前、提交前，先跑 `python <skill>/scripts/refresh_token.py`。剩不到 60 分鐘才會更新，不會印出權杖。
+- **已經失效**：執行同一支工具，立刻恢復，不必等 30 分鐘。
+- **沒有用的做法**：`kaggle auth print-access-token` 會產生新權杖，但不存檔，還會把權杖印在畫面上。
+- 工具回報沒有登入，或網路正常但更新仍失敗，才請使用者執行 `! kaggle auth login --force`。
+- 已送出的提交和執行中的 Notebook 不受影響，只是暫時查不到。
+
+例：權杖 13:17 到期，CLI 到 13:48 才自動更新，中間的查詢全部被拒。
+
+### 背景查詢要分清楚「出錯」和「沒有新資料」
+
+- 指令失敗、回傳空白、或找不到要查的那一筆，都算錯誤，不能當成「還在評分」。
+- 連續 2 次錯誤就回報管理者，不要靜默重試。曾有專案因此停擺 5 天沒人發現。
+
 ## 讀規則與找情報
 
 ```sh

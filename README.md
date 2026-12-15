@@ -30,5 +30,6 @@ git clone https://github.com/kang1207/kaggle-agent-team.git ~/.claude/skills/kag
 | `references/herdr.md` | 用 herdr 執行多個 Agent，和沒有 herdr 時的做法 |
 | `assets/templates/` | 專案文件範本 |
 | `scripts/make_ca_bundle.py` | 處理公司網路的 SSL 憑證問題（Windows） |
+| `scripts/refresh_token.py` | 提早更新 Kaggle CLI 的登入權杖，避免每 12 小時失效約 30 分鐘 |
 
 競賽的資料、分數和憑證都不放在這裡，只放在各競賽的專案。
