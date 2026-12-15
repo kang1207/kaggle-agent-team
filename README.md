@@ -1,6 +1,6 @@
 # kaggle-agent-team
 
-Claude Code 的 skill：用多個 Agent 分工打 Kaggle 競賽。流程包含開賽設定、研究公開方案、建立可信的評測、一次一項的改動、提交核准和最終選版。
+Claude Code 的 skill：用多個 Agent 分工打 Kaggle 競賽。流程包含開賽設定、研究公開方案、建立可信的評測、一次一項的改動、提交核准、最終選版和賽後檢討。
 
 ## 安裝
 clone 到個人的 skills 資料夾，所有專案就都能用。
@@ -25,7 +25,7 @@ git clone https://github.com/kang1207/kaggle-agent-team.git ~/.claude/skills/kag
 | 路徑 | 內容 |
 |---|---|
 | `SKILL.md` | 主要流程、角色、提交核准規則 |
-| `references/kaggle.md` | Kaggle CLI 操作 |
+| `references/kaggle.md` | Kaggle CLI 操作、截止前的時程、查私有榜 |
 | `references/evaluation.md` | 怎麼建立可信的評測 |
 | `references/herdr.md` | 用 herdr 執行多個 Agent，和沒有 herdr 時的做法 |
 | `assets/templates/` | 專案文件範本 |

@@ -40,7 +40,7 @@ kaggle quota                                  # GPU / TPU 每週額度
 kaggle competitions submission-limits <comp>  # 今天剩餘提交次數
 ```
 
-每次推送 GPU Notebook 前查額度。預估用量會低於保留量時停下來回報。純 CPU 能做的測試不要開 GPU。
+每次推送 GPU Notebook 前查額度。同一個帳號的所有專案共用額度和同時執行的名額，排隊中的工作也算。預估用量會低於保留量時停下來回報。純 CPU 能做的測試不要開 GPU。
 
 ## 雲端執行 Notebook
 
@@ -57,6 +57,23 @@ kaggle kernels output <user>/<slug> -p <輸出資料夾>
 - 等待時用背景指令查狀態，不要前景 sleep。查詢間隔配合預計時間，例如 30 分鐘的工作不用每分鐘查。
 - 失敗時先下載 log 找原因，不要直接重推。
 - 正式流程前，先用最小設定（少量資料、短時間）跑一次，確認能完整執行。
+
+## 截止前的時程
+
+Notebook 型競賽從截止時間往回推：
+
+| 步驟 | 時間怎麼估 |
+|---|---|
+| 正式重跑 | 看過去提交從送出到出分的時間 |
+| 核對與核准 | 使用者何時在線上 |
+| 試跑 | 看過去的執行時間 |
+| 排隊 | 用看過的最長一次，不用平均。高階 GPU 可能排 10 小時以上 |
+
+- 加起來就是最後推送時間。寫進 roadmap。
+- 沒有跑完的版本不能提交，所以不能跳過試跑。
+- 每日次數重置如果在截止之後，最後一天就沒有新的次數。
+- 截止時還在評分的提交會怎麼處理，先查規則。查不到就當作不算。
+- CLI 2.2.4 沒有取消執行的指令。要取消，請使用者在網頁上操作。
 
 ## 正式提交
 
@@ -81,3 +98,13 @@ kaggle competitions submit <comp> -f <檔案路徑> -m "<版本名>: <說明> sh
 kaggle competitions submissions <comp>
 ```
 指令逾時或出錯時，**先用這個指令確認有沒有送出**，再決定是否重送。否則可能重複用掉次數。
+
+## 截止之後
+
+```sh
+kaggle competitions submissions <comp> -v --page-size 100         # 有 privateScore 欄
+kaggle competitions leaderboard <comp> --show -v --page-size 200  # 截止後顯示私有榜，用 --page-token 翻頁
+kaggle competitions leaderboard <comp> --download -p <資料夾>      # 下載的仍是公開榜，看檔名確認
+```
+
+清查違規隊伍後名次可能變動，記錄名次時要寫查詢時間。
