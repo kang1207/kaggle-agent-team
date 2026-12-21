@@ -13,7 +13,7 @@ description: 用多個 Agent 分工打 Kaggle 競賽的完整流程，包含開�
 ## 先判斷情況
 
 - **新競賽**（沒有 `docs/competition.md`）：從階段 0 開始。
-- **接手進行中的競賽**：先讀 `docs/competition.md`、`docs/roadmap.md`、`docs/approvals.md`、`results/experiments.md`、`results/submissions.md`，再用 5 句話以內說明現況和下一步。
+- **接手進行中的競賽**：先讀 `docs/competition.md`、`docs/roadmap.md`、`docs/approvals.md`、`results/experiments.md`、`results/submissions.md`，再用 5 句話以內說明現況和下一步。有自動程式、常駐程式或其他管理者時，先照 `references/automation.md` 第 4 節檢查，不要直接重啟。
 - **舊專案沒有這套檔案**：先列出現有檔案對應到下表哪一格，經使用者同意再搬。不要覆蓋舊紀錄。
 
 ## 檔案：每種資訊只有一個來源
@@ -31,6 +31,13 @@ description: 用多個 Agent 分工打 Kaggle 競賽的完整流程，包含開�
 | `results/submissions.md` | 所有正式提交、公開分數和私有分數 | submit |
 
 其他資料夾：`vendor/` 放原封不動的外部程式和 `SOURCE.md`，`patches/` 放我們的改動，`research/` 放參考資料，`submission/submitted/` 放凍結的提交版本。
+
+### 文件整理
+
+- 規則只放 `docs/competition.md`，狀態只放 `docs/roadmap.md`。交接時更新這兩份，不另寫交接文件。要寫臨時計畫時，結束後把仍有效的內容併回去，再刪掉。
+- 使用者的授權要保留原話和日期，並標明是否過期。
+- 任務完成、結果寫進 `results/` 後，任務單就可以刪。記錄「什麼方法試過無效」的報告要留著。
+- 刪除前先看 git 有沒有收錄。沒有收錄的先打包備份並核對，再刪。
 
 範本在本 skill 的 `assets/templates/`，目錄結構和專案相同。複製時不要覆蓋既有檔案（`cp -rn <skill>/assets/templates/. <專案>/`），再把 `{{...}}` 換成實際內容。還不知道的值寫「未確認」，不要猜。
 
@@ -66,6 +73,7 @@ description: 用多個 Agent 分工打 Kaggle 競賽的完整流程，包含開�
 ### 3. 建立可信的評測
 **這一關沒過，不開始改動。** 測不準時，所有改動看起來都差不多，GPU 額度就白花了。
 讀 `references/evaluation.md`，完成裡面的檢查：計分核對、雜訊、保留組、和公開分數的關係。
+分數本地就能算準、答案可以逐題合併的競賽，改讀 `references/optimization.md`。
 
 評測要能跑**真正要提交的流程**，不能只跑簡化的基準。做不到時，把缺口寫進 roadmap，並告訴使用者：「目前選版只能靠公開分數」。
 
@@ -146,9 +154,10 @@ description: 用多個 Agent 分工打 Kaggle 競賽的完整流程，包含開�
 提交次數有限，送出後無法收回，所以決定權在使用者。**沒有核准就不提交**，分數再好也一樣。
 
 1. 提出建議：版本、本地證據、風險、今天剩餘次數。
-2. 使用者核准後，在 `docs/approvals.md` 加一列，引用使用者的原話。核准有兩種：
+2. 使用者核准後，在 `docs/approvals.md` 加一列，引用使用者的原話。核准有三種：
    - **單次**：指定一個版本，只能用一次。
    - **整批**：必須寫明次數上限、選版規則、截止時間。缺任何一項就先問清楚。選版規則要在看到結果前訂好。
+   - **常設**：例如「每次合併後分數有進步就提交」。寫明條件和每輪次數上限，有效到使用者收回。只適合分數本地就能算準的競賽。自動執行時照 `references/automation.md` 第 2 節。
 3. 把核准代號、檔案、版本交給 submit。submit 自己核對 `docs/approvals.md`，不符就拒絕。
 4. submit 回報後，更新已用次數。
 
@@ -173,7 +182,7 @@ description: 用多個 Agent 分工打 Kaggle 競賽的完整流程，包含開�
 使用者授權你自己推進幾天時，光有核准不夠。session 停下後，不會自己醒來。
 曾有專案授權了 3 天自主，結果 session 沒有醒來，5 天沒有任何進展。
 
-1. 先用執行環境的排程功能（例如 `/schedule` 或 `/loop`）設好叫醒。背景指令結束不保證會叫醒你。
+1. 必須準時做的事，寫成不需要 session 的程式，交給作業系統排程，見 `references/automation.md`。需要你判斷的事，才用執行環境的排程功能（例如 `/schedule` 或 `/loop`）叫醒。背景指令結束不保證會叫醒你。
 2. 使用者離開前，**實際測一次**：排一個幾分鐘後的任務，確認它真的執行並寫入檔案。測不過就明說做不到。
 3. 每次醒來，在 roadmap 寫一行：時間、做了什麼、下次何時醒。沒事做也要寫。
 4. 授權用整批核准的格式寫：次數、規則、截止時間、GPU 上限。
