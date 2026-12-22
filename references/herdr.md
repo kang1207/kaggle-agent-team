@@ -22,6 +22,19 @@ PowerShell 的變數要寫成 `$env:HC_TERMINAL_ID`，其他相同。
 - 預設情況下，你的終端結束，子終端也會結束。`submit` 這種要等分數好幾小時的角色，加上 `--outlive-parent`。
 - 管理者換了終端，位址就會變。用 `hc ls` 找到還在執行的工作者，用 `hc send` 告訴它們新位址。
 
+### 使用者要看的面板，要放對空間
+
+`hc run --bg` 只執行程式，不決定顯示位置。之後 Herdr 補開分頁時，會放進**當時選取的空間**，可能是別的專案。
+曾發生顧問面板開在另一個專案的空間，使用者找不到。
+
+- 使用者要看的面板，先 `herdr-app ls` 找到專案的空間，再用 `herdr-app do tab.new` 在那個空間開分頁。指令用 `herdr-app commands` 確認。
+- 只做背景協調、使用者不必看的，才用 `hc run --bg`。
+- 開完用 `herdr-app ls` 確認它在哪個空間。
+- 已經放錯時，不必重開，工作也不會中斷：
+  1. `herdr-app do terminal.park --terminal <t>`：收起面板，程式繼續執行。
+  2. `herdr-app do agent.focus --terminal $HC_TERMINAL_ID`：切回管理者所在的空間。
+  3. `herdr-app do terminal.keep --terminal <t> --place tab`：在這個空間重新開分頁。
+
 ## 溝通與等待
 
 ```sh
